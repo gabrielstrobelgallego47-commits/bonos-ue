@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bonos de la UE</title>
+<meta name="claude:search" content="Calculadora en español para invertir en deuda pública de los 27 países de la Unión Europea y en los bonos comunes de la UE. Mapa interactivo por rentabilidad, prima de riesgo o cambio en un año, ganancia después de impuestos, mapa de calor de venta anticipada, curva de tipos, creador de carteras e histórico diario y desde 2010. Estilo clásico: fondo blanco, serifa y verde oscuro.">
+<meta name="description" content="Calcula cuánto ganarías con bonos de cualquier país de la Unión Europea, después de impuestos. Rentabilidades al día, curva de tipos, carteras y prima de riesgo.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;600&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600&display=swap">
+<link rel="stylesheet" href="estilo.css">
+</head>
+<body>
+<header class="band top">
+  <a href="#calculadora" class="marca">Bonos de la UE</a>
+  <nav><a href="#calculadora">Calculadora</a><a href="#vender">Vender antes</a><a href="#cartera">Cartera</a><a href="#paises">Países</a><a href="#historico">Histórico</a><a href="#fuentes">Fuentes</a></nav>
+</header>
+<main>
+<section class="band inicio" id="calculadora">
+  <div class="izq">
+    <h1>¿Cuánto ganarías con bonos europeos?</h1>
+    <p>Elige un país en el mapa o en la lista. El resultado ya descuenta el IRPF español y las comisiones.</p>
+    <div class="princ">
+      <div class="lab" id="lab"></div>
+      <div class="big" id="big" aria-hidden="true"></div>
+      <p id="det"></p>
+      <span class="sr" id="voz" role="status"></span>
+    </div>
+  </div>
+  <figure class="mapa">
+    <div class="seg" id="vista" role="group" aria-label="Qué muestra el mapa"><button type="button" data-v="r">Rentabilidad</button><button type="button" data-v="prima">Frente a Alemania</button><button type="button" data-v="ano">Cambio en un año</button></div>
+    <svg id="mapa" viewBox="95 15 670 650" role="group" aria-label="Mapa de la Unión Europea"></svg>
+    <div class="tip" id="tmapa" hidden></div>
+    <figcaption><span id="esc0"></span><i></i><span id="esc1"></span><button type="button" id="ue"></button></figcaption>
+  </figure>
+</section>
+
+<section class="band hoy" aria-label="Datos diarios"><h2 id="t-hoy">Bonos a 10 años, al día</h2><p id="consulta" hidden></p><div class="tira" id="tira" tabindex="0"></div></section>
+
+<section class="franja"><div class="band dos">
+  <form id="form">
+    <h2>Tu inversión</h2>
+    <label for="pais">País que emite el bono<select id="pais"></select></label>
+    <div class="cpo"><label for="p">Dinero que inviertes<span class="in"><input id="p" inputmode="decimal" autocomplete="off"><span>€</span></span></label><input type="range" id="s-p" min="1000" max="100000" step="500" aria-label="Dinero que inviertes, deslizador"></div>
+    <div class="cpo"><label for="y">Años hasta el vencimiento<span class="in"><input id="y" inputmode="numeric" autocomplete="off"><span>años</span></span></label><input type="range" id="s-y" min="1" max="30" step="1" aria-label="Años, deslizador"></div>
+    <label for="modo">Qué bono<select id="modo"><option value="medio">El bono medio de ese país y plazo</option><option value="mio">Uno concreto: sé su cupón y su precio</option></select></label>
+    <div class="par" id="mio" hidden>
+      <label for="c">Cupón anual<span class="in"><input id="c" inputmode="decimal" autocomplete="off"><span>%</span></span></label>
+      <label for="pr">Precio, en % del nominal<span class="in"><input id="pr" inputmode="decimal" autocomplete="off"><span>%</span></span></label>
+    </div>
+    <div class="cpo" id="divisa" hidden><label for="g"><span id="gl"></span><span class="in"><input id="g" inputmode="text" autocomplete="off"><span>%</span></span></label><input type="range" id="s-g" min="-10" max="10" step="0.1" aria-label="Cambio anual de la divisa, deslizador"><div class="fila"><button type="button" id="g-media"></button><button type="button" id="g-peor"></button></div></div>
+    <details id="mas"><summary>Comisiones, inflación y retenciones</summary><div class="par">
+      <label for="k">Comisión de compra y venta<span class="in"><input id="k" inputmode="decimal" autocomplete="off"><span>%</span></span></label>
+      <label for="u">Custodia al año<span class="in"><input id="u" inputmode="decimal" autocomplete="off"><span>%</span></span></label>
+      <label for="i">Inflación anual<span class="in"><input id="i" inputmode="decimal" autocomplete="off"><span>%</span></span></label>
+      <label for="o">Retención en origen que no recuperas<span class="in"><input id="o" inputmode="decimal" autocomplete="off"><span>%</span></span></label>
+    </div></details>
+    <div class="fila"><button type="button" id="copia">Copiar resumen</button><button type="button" id="reset">Restablecer</button></div>
+  </form>
+  <div class="der">
+    <div><h2 id="t-evo">Cómo crece tu dinero</h2><div class="leg" id="l-evo"></div><div class="graf" id="g-evo"></div></div>
+    <dl id="dl"></dl>
+    <p class="aviso" id="aviso" hidden></p>
+  </div>
+</div></section>
+
+<section class="band sec" id="vender">
+  <h2>¿Y si vendes antes de tiempo?</h2>
+  <p id="d-cal"></p>
+  <div class="scroll" tabindex="0"><table class="calor" id="calor"></table></div>
+</section>
+
+<section class="band mitad">
+  <div><h2>En qué se va el dinero</h2><p id="d-rep"></p><div class="bars" id="g-rep"></div></div>
+  <div><h2>Cuánto pagan según el plazo</h2><div class="leg" id="l-cur"></div><div class="graf bajo" id="g-cur"></div><p id="d-cur"></p></div>
+</section>
+
+<section class="franja" id="cartera"><div class="band">
+  <h2>Monta tu cartera</h2>
+  <p class="sub">Junta bonos de varios países y plazos. Los impuestos se calculan sobre el total de cada año.</p>
+  <div class="fila" id="plantillas"><button type="button" data-t="escalera">Escalera española de 5 años</button><button type="button" data-t="reparto">Cinco países</button><button type="button" data-t="equilibrio">Corto y largo plazo</button></div>
+  <div class="dos ancho">
+    <div><div id="lineas"></div><div class="fila"><button type="button" id="anade">Añadir otro bono</button><button type="button" id="trae">Añadir el de arriba</button></div></div>
+    <div class="der"><div><div class="lab" id="c-lab"></div><div class="big medio" id="c-big"></div></div><dl id="c-dl"></dl><div><h3>Dinero que recibes cada año</h3><div class="leg" id="l-caj"></div><div class="graf bajo" id="g-caj"></div></div></div>
+  </div>
+</div></section>
+
+<section class="band sec" id="paises">
+  <h2>Qué paga cada país</h2>
+  <p id="d-pai"></p>
+  <div class="rank" id="g-pai"></div>
+</section>
+
+<section class="band sec" id="historico">
+  <h2 id="t-his">Histórico</h2>
+  <p id="d-his"></p>
+  <div class="cmp"><label for="ver">Ver<select id="ver"><option value="r">Rentabilidad a 10 años</option><option value="prima">Prima de riesgo frente a Alemania</option></select></label><label for="ca">Comparar con<select id="ca"></select></label><label for="cb">y con<select id="cb"></select></label><label for="de">Periodo<select id="de"><option value="2010">Desde 2010</option><option value="2016">Desde 2016</option><option value="2020">Desde 2020</option><option value="dia">Último año, día a día</option><option value="tri">Últimos tres meses, día a día</option></select></label></div>
+  <div class="leg" id="l-his"></div>
+  <div class="graf alto" id="g-his"></div>
+  <details><summary>Ver los datos en tabla</summary><div class="scroll" tabindex="0"><table id="tabla"></table></div></details>
+</section>
+
+<section class="franja" id="fuentes"><div class="band notas">
+  <div><h2>Cómo se calcula</h2>
+    <p>Cobras un cupón al año y no lo reinviertes. «El bono medio» se compra a su valor nominal y paga la rentabilidad del país a ese plazo. Con uno concreto, el precio va sin cupón corrido.</p>
+    <p>La rentabilidad a otros plazos sigue la forma de la curva de tipos: la propia en España y Alemania, y la de toda la zona euro en los demás países con euro. En Chequia, Dinamarca, Hungría, Polonia, Rumanía y Suecia se usa siempre la de 10 años.</p>
+    <p>Cada cupón tributa en la base del ahorro del IRPF, del 19 al 30 %, como si no tuvieras otras rentas del ahorro. Lo que ganas o pierdes al vencer o vender se suma ese año, y las comisiones restan. Si al final hay más pérdidas que cupón, ese exceso no se compensa aquí, aunque quizá puedas hacerlo en tu declaración.</p>
+    <p>En la gráfica de tu dinero, el bono se valora sin contar las subidas y bajadas del mercado antes del vencimiento.</p></div>
+  <div><h2>De dónde salen los datos</h2>
+    <p><b>Dato diario:</b> España, del <a href="https://www.bde.es/webbe/es/estadisticas/recursos/api-estadisticas-bde.html" target="_blank" rel="noopener">Banco de España</a>; Alemania, del <a href="https://www.bundesbank.de/en/statistics/money-and-capital-markets/interest-rates-and-yields/daily-yields-of-current-federal-securities-772220" target="_blank" rel="noopener">Bundesbank</a>; Francia, Países Bajos, Finlandia, Dinamarca y Suecia, del <a href="https://www.riksbank.se/en-gb/statistics/interest-rates-and-exchange-rates/" target="_blank" rel="noopener">Riksbank</a>. Se publican cada día hábil, con uno a tres días de retraso.</p>
+    <p><b>Estimación diaria:</b> los demás países del euro, menos Bulgaria, Croacia y Lituania. A la última media mensual del <a href="https://data.ecb.europa.eu/data/datasets/IRS" target="_blank" rel="noopener">Banco Central Europeo</a> se le suma lo que se ha movido desde entonces la curva del euro. Entre 2023 y 2026, este método se desvió de media 0,05 puntos, y en algún mes hasta 0,4.</p>
+    <p><b>Media mensual:</b> Bulgaria, Croacia, Lituania, Chequia, Hungría, Polonia y Rumanía. No hemos encontrado una fuente diaria oficial y abierta.</p>
+    <p>Bonos comunes de la UE: estimación a partir de la curva a 10 años de <a href="https://bondscovery.com/yield-curve/eu-bonds" target="_blank" rel="noopener">bondScovery</a> del 23 de diciembre de 2026. Curvas y divisas: BCE.</p>
+    <p>Las comisiones son ejemplos y la inflación del 2 % es el objetivo del BCE. Más rentabilidad suele significar más riesgo. Esto es una orientación, no una recomendación de inversión ni asesoramiento fiscal.</p></div>
+</div></section>
+</main>
+<footer class="band"><p>Tus datos se quedan en este navegador.</p></footer>
+<script src="paises.js"></script>
+<script src="datos.js"></script>
+<script src="mapa.js"></script>
+<script src="calculo.js"></script>
+<script src="modelo.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
