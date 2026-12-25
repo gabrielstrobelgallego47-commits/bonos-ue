@@ -4,6 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Bonos de la UE</title>
+<meta property="og:title" content="¿Cuánto ganarías con bonos europeos?">
+<meta property="og:description" content="Calculadora de deuda pública de la Unión Europea, con impuestos y datos oficiales.">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="es_ES">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%2314503c'/%3E%3Ctext x='16' y='23' font-family='Georgia,serif' font-size='21' fill='white' text-anchor='middle'%3E€%3C/text%3E%3C/svg%3E">
 <meta name="claude:search" content="Calculadora en español para invertir en deuda pública de los 27 países de la Unión Europea y en los bonos comunes de la UE. Mapa interactivo por rentabilidad, prima de riesgo o cambio en un año, ganancia después de impuestos, mapa de calor de venta anticipada, curva de tipos, creador de carteras e histórico diario y desde 2010. Estilo clásico: fondo blanco, serifa y verde oscuro.">
 <meta name="description" content="Calcula cuánto ganarías con bonos de cualquier país de la Unión Europea, después de impuestos. Rentabilidades al día, curva de tipos, carteras y prima de riesgo.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;600&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600&display=swap">
@@ -12,17 +17,23 @@
 <body>
 <header class="band top">
   <a href="#calculadora" class="marca">Bonos de la UE</a>
-  <nav><a href="#calculadora">Calculadora</a><a href="#vender">Vender antes</a><a href="#cartera">Cartera</a><a href="#paises">Países</a><a href="#historico">Histórico</a><a href="#fuentes">Fuentes</a></nav>
+  <nav><a href="#calculadora">Calculadora</a><a href="#vender">Vender antes</a><a href="#cartera">Cartera</a><a href="#paises">Países</a><a href="#historico">Histórico</a><a href="#preguntas">Preguntas</a><a href="#fuentes">Fuentes</a></nav>
 </header>
 <main>
 <section class="band inicio" id="calculadora">
   <div class="izq">
     <h1>¿Cuánto ganarías con bonos europeos?</h1>
     <p>Elige un país en el mapa o en la lista. El resultado ya descuenta el IRPF español y las comisiones.</p>
+    <div class="rapido">
+      <div role="group" aria-label="Dinero"><span>Invierto</span><button type="button" data-p="1000">1.000 €</button><button type="button" data-p="5000">5.000 €</button><button type="button" data-p="10000">10.000 €</button><button type="button" data-p="25000">25.000 €</button><button type="button" data-p="50000">50.000 €</button></div>
+      <div role="group" aria-label="Plazo"><span>Durante</span><button type="button" data-a="1">1 año</button><button type="button" data-a="3">3</button><button type="button" data-a="5">5</button><button type="button" data-a="10">10</button><button type="button" data-a="30">30 años</button></div>
+    </div>
     <div class="princ">
       <div class="lab" id="lab"></div>
       <div class="big" id="big" aria-hidden="true"></div>
       <p id="det"></p>
+      <p id="mejor"></p>
+      <button type="button" id="comparte" hidden>Compartir este cálculo</button>
       <span class="sr" id="voz" role="status"></span>
     </div>
   </div>
@@ -87,6 +98,7 @@
 <section class="band sec" id="paises">
   <h2>Qué paga cada país</h2>
   <p id="d-pai"></p>
+  <div class="seg" id="moneda" role="group" aria-label="Qué países se ven"><button type="button" data-m="eur">Solo en euros</button><button type="button" data-m="todos">Todos</button></div>
   <div class="rank" id="g-pai"></div>
 </section>
 
@@ -97,6 +109,14 @@
   <div class="leg" id="l-his"></div>
   <div class="graf alto" id="g-his"></div>
   <details><summary>Ver los datos en tabla</summary><div class="scroll" tabindex="0"><table id="tabla"></table></div></details>
+</section>
+
+<section class="band sec" id="preguntas">
+  <h2>Antes de invertir</h2>
+  <details><summary>¿Qué es un bono?</summary><p>Un préstamo que haces a un Estado. Te paga un interés cada año, el cupón, y al final del plazo te devuelve lo prestado. En España se llaman Letras hasta 12 meses, bonos de 2 a 5 años y obligaciones a partir de ahí.</p></details>
+  <details><summary>¿Puedo perder dinero?</summary><p>Sí. Si vendes antes del vencimiento y los tipos han subido, te pagarán menos. Si el bono está en otra moneda, puede caer frente al euro. Y un Estado puede llegar a no pagar: por eso los que ofrecen más interés suelen tener más riesgo. El fondo de garantía de depósitos no cubre los bonos.</p></details>
+  <details><summary>¿Cómo se compran?</summary><p>Los del Estado español, en las subastas del <a href="https://www.tesoro.es" target="_blank" rel="noopener">Tesoro Público</a>, a través del Banco de España y desde 1.000 €, o ya emitidos con tu banco o un bróker. Para los de otros países hace falta un banco o bróker que dé acceso a ese mercado. Compara antes las comisiones.</p></details>
+  <details><summary>¿Qué impuestos pago en España?</summary><p>Los intereses y las ganancias van a la base del ahorro del IRPF, del 19 al 30 %. Esta calculadora los descuenta como si no tuvieras otras rentas del ahorro. Algunos países retienen además en origen.</p></details>
 </section>
 
 <section class="franja" id="fuentes"><div class="band notas">

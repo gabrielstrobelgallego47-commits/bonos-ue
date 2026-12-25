@@ -12,7 +12,8 @@ const deEl = { NL: 'los Países Bajos', UE: 'la Unión Europea' }, nom = k => de
 const alfa = IDS.filter(k => k !== 'UE').sort((a, b) => PAISES[a].n.localeCompare(PAISES[b].n, 'es'));
 // ---- Estado ----
 const NUM = ['p', 'y', 'c', 'pr', 'g', 'k', 'u', 'i', 'o'], SEL = ['pais', 'modo', 'ca', 'cb', 'de', 'ver'];
-const BASE = { pais: 'ES', p: '10.000', y: '10', modo: 'medio', c: '3', pr: '95', g: '0', k: '0,2', u: '0,1', i: '2', o: '0', ca: 'DE', cb: 'IT', de: '2010', ver: 'r', vista: 'r', car: [['ES', 5000, 3], ['IT', 5000, 7], ['DE', 5000, 10]] };
+const CORTOS = { p: 'dinero', y: 'anos', pais: 'pais' };
+const BASE = { moneda: 'eur', pais: 'ES', p: '10.000', y: '10', modo: 'medio', c: '3', pr: '95', g: '0', k: '0,2', u: '0,1', i: '2', o: '0', ca: 'DE', cb: 'IT', de: '2010', ver: 'r', vista: 'r', car: [['ES', 5000, 3], ['IT', 5000, 7], ['DE', 5000, 10]] };
 let est = { ...BASE };
 const lee = () => { try { return JSON.parse(localStorage.getItem('bonos-ue')) || {}; } catch { return {}; } };
 const guarda = () => { try { localStorage.setItem('bonos-ue', JSON.stringify(est)); } catch {} };
@@ -114,6 +115,8 @@ function cuenta(a) {
 // ---- Cálculo y pintado ----
 const LIM = { p: [1, 1e8, 'el dinero que inviertes'], y: [1, 30, 'los años'], c: [0, 30, 'el cupón'], pr: [1, 300, 'el precio'], g: [-30, 30, 'el cambio de la divisa'], k: [0, 10, 'la comisión de compra'], u: [0, 10, 'la custodia'], i: [-5, 50, 'la inflación'], o: [0, 100, 'la retención en origen'] };
 function pinta() {
+  document.querySelectorAll('.rapido [data-p]').forEach(b => b.setAttribute('aria-pressed', num(est.p, true) === +b.dataset.p));
+  document.querySelectorAll('.rapido [data-a]').forEach(b => b.setAttribute('aria-pressed', num(est.y) === +b.dataset.a));
   guarda(); pintaMapa(); const k = est.pais, P = PAISES[k], mio = est.modo === 'mio';
   $('mio').hidden = !mio; $('divisa').hidden = !P.m; $('gl').textContent = P.m ? `Cambio anual de la moneda (${P.m}) frente al euro` : '';
   document.querySelectorAll('.mapa g').forEach(g => { g.classList.toggle('sel', g.dataset.k === k); g.setAttribute('aria-pressed', g.dataset.k === k); });
@@ -126,7 +129,7 @@ function pinta() {
     const err = usa && !(v[id] >= a && v[id] <= b); $(id).closest('.in').classList.toggle('mal', err); $(id).setAttribute('aria-invalid', err); if (err && !mal) mal = `Revisa ${n}: usa un número entre ${nf(a)} y ${nf(b)}.`;
     const s = $('s-' + id); if (s && !isNaN(v[id])) { s.value = v[id]; s.style.setProperty('--p', (s.value - s.min) / (s.max - s.min) * 100 + '%'); }
   }
-  if (mal) { cancelAnimationFrame(marco); $('lab').textContent = ''; $('big').className = 'big txt'; $('big').textContent = mal; $('det').textContent = ''; $('voz').textContent = mal; return; }
+  if (mal) { cancelAnimationFrame(marco); $('lab').textContent = ''; $('mejor').textContent = ''; $('big').className = 'big txt'; $('big').textContent = mal; $('det').textContent = ''; $('voz').textContent = mal; return; }
   const base = rent(k, v.y), c = mio ? v.c : base, precio = mio ? v.pr : 100, comun = { P: v.p, n: v.y, com: v.k, cus: v.u }, datos = { ...comun, c, precio, ret: v.o };
   const R = invertir({ ...datos, g: P.m ? v.g : 0 }), y = mio ? tir(precio, c, v.y) : base, real = ((1 + R.neta / 100) / (1 + v.i / 100) - 1) * 100;
   const años = v.y === 1 ? '1 año' : v.y + ' años';
@@ -149,7 +152,10 @@ function pinta() {
   barras('g-rep', [['Brutos', entra, eur(entra), '#9fb0a7'], ['Impuestos', R.impuestos + R.origen, eur(R.impuestos + R.origen), 'var(--s2)'], ['Comisiones', R.comisiones, eur(R.comisiones), 'var(--s3)'], ...(R.alVencer < -.5 ? [['Pérdida al vencer', -R.alVencer, eur(-R.alVencer), 'var(--bad)']] : []), [R.ganancia < 0 ? 'Pierdes' : 'Te quedas', R.ganancia, eur(R.ganancia)]]);
   calor(datos, P.m ? v.g : 0, v); curva(k, v.y);
   // Países: todos con el mismo dinero, plazo y comisiones
-  const E = escala('r'), filas = IDS.map(id => ({ id, p: PAISES[id], r: rent(id, v.y) })).sort((a, b) => b.r - a.r), tope = filas[0].r;
+  const E = escala('r'), filas = IDS.filter(id => est.moneda === 'todos' || !PAISES[id].m || id === k).map(id => ({ id, p: PAISES[id], r: rent(id, v.y) })).sort((a, b) => b.r - a.r), tope = filas[0].r;
+  document.querySelectorAll('#moneda button').forEach(b => b.setAttribute('aria-pressed', b.dataset.m === est.moneda));
+  const top = IDS.filter(id => id !== 'UE' && !PAISES[id].m).map(id => [id, rent(id, v.y)]).sort((a, b) => b[1] - a[1])[0];
+  $('mejor').innerHTML = `En euros, el país que más paga a ${años} es <button type="button" data-k="${top[0]}">${PAISES[top[0]].n}</button>: ${pct(top[1])} bruto, ${eur(invertir({ ...comun, c: top[1] }).ganancia)} netos. Pagar más suele indicar más riesgo.`;
   $('d-pai').textContent = `Rentabilidad anual a ${años} y lo que ganarías, neto, con ${eur(v.p)}. Todos con tus comisiones, el bono medio, sin retención en origen y sin cambios de divisa. El signo ≈ marca las estimaciones.`;
   $('g-pai').innerHTML = filas.map(({ id, p, r }) => `<button type="button" data-k="${id}" id="r-${id}" aria-pressed="${id === k}"><span>${p.n}<small class="${p.t}">${p.t === 'mes' ? MES[+p.f.slice(5) - 1] : corto(p.f)}, ${p.m || 'euro'}</small></span><span><i style="width:${r / tope * 100}%;background:${E.c(id)}"></i></span><b>${pct(r)}</b><em>${eur(invertir({ ...comun, c: r }).ganancia)}</em></button>`).join('');
 }
@@ -239,9 +245,21 @@ $('lineas').addEventListener('click', e => { const b = e.target.closest('[data-q
 $('anade').addEventListener('click', () => { est.car.push(['ES', 5000, 5]); guarda(); dibujaLineas(); });
 $('trae').addEventListener('click', () => { const p = num(est.p, true), y = Math.round(num(est.y)); est.car.push([est.pais, p > 0 ? p : 5000, y >= 1 && y <= 30 ? y : 10]); guarda(); dibujaLineas(); });
 $('plantillas').addEventListener('click', e => { const b = e.target.closest('[data-t]'); if (b) { est.car = PLANT[b.dataset.t].map(x => [...x]); guarda(); dibujaLineas(); } });
+document.querySelector('.rapido').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; const id = b.dataset.p ? 'p' : 'y'; est[id] = $(id).value = nf(+(b.dataset.p || b.dataset.a)); pinta(); });
+$('moneda').addEventListener('click', e => { const b = e.target.closest('[data-m]'); if (b) { est.moneda = b.dataset.m; pinta(); } });
+// El enlace lleva el país, el dinero y los años, para abrir el mismo cálculo
+$('comparte').hidden = !/^https?:$/.test(location.protocol) || !!window.claude;
+$('comparte').addEventListener('click', async () => {
+  const b = $('comparte'), u = new URL(location.href); u.hash = ''; u.search = new URLSearchParams({ pais: est.pais, dinero: Math.round(num(est.p, true)) || 10000, anos: Math.round(num(est.y)) || 10 });
+  const avisa = t => { b.textContent = t; setTimeout(() => { b.textContent = 'Compartir este cálculo'; }, 1800); };
+  try { if (navigator.share && matchMedia('(pointer: coarse)').matches) await navigator.share({ title: 'Bonos de la UE', text: $('lab').textContent + ': ' + $('voz').textContent.split(': ').pop(), url: u.href }); else { await navigator.clipboard.writeText(u.href); avisa('Enlace copiado'); } } catch (e) { if (e.name !== 'AbortError') avisa('No se pudo compartir'); }
+});
 // Al publicar una versión nueva se conserva lo que había escrito
 const arranca = d => {
   const g = { ...lee(), ...(d?.est || {}) }; for (const id of [...NUM, ...SEL]) if (typeof g[id] === 'string') est[id] = g[id];
+  const q = new URLSearchParams(location.search);
+  for (const [id, n] of Object.entries(CORTOS)) { const x = q.get(n); if (x && (id === 'pais' ? PAISES[x] : /^\d{1,9}$/.test(x))) est[id] = x; }
+  if (g.moneda === 'todos') est.moneda = 'todos';
   if (!PAISES[est.pais]) est.pais = 'ES'; for (const c of ['ca', 'cb']) if (est[c] && !alfa.includes(est[c])) est[c] = BASE[c]; if (!['medio', 'mio'].includes(est.modo)) est.modo = 'medio'; if (!['2010', '2016', '2020', 'dia', 'tri'].includes(est.de)) est.de = '2010'; if (!['r', 'prima'].includes(est.ver)) est.ver = 'r'; if (VISTAS[g.vista]) est.vista = g.vista;
   if (Array.isArray(g.car)) est.car = g.car.filter(x => Array.isArray(x) && PAISES[x[0]]).slice(0, 12).map(([k, p, y]) => [k, Number(p) || 0, Number(y) || 0]); else est.car = BASE.car.map(x => [...x]);
   pintaTira();
